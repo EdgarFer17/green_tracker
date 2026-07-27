@@ -5,6 +5,7 @@ import '../../../models/bet_status.dart';
 import '../../../widgets/gt_button.dart';
 import '../../../widgets/gt_drawer.dart';
 import '../../../widgets/gt_metric_card.dart';
+import '../../../widgets/gt_bet_card.dart';
 import '../../bets/pages/add_bet_page.dart';
 
 class DashboardPage extends StatefulWidget {
@@ -48,7 +49,7 @@ class _DashboardPageState extends State<DashboardPage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Grid de Métricas DInâmico
+            // Grid de Métricas Dinâmico
             GridView.count(
               crossAxisCount: 2,
               shrinkWrap: true,
@@ -116,7 +117,7 @@ class _DashboardPageState extends State<DashboardPage> {
             ),
             const SizedBox(height: 12),
 
-            // Lista ou mensagem de vazio
+            // Lista com o novo GTBetCard ou mensagem de vazio
             if (_bets.isEmpty)
               Container(
                 width: double.infinity,
@@ -139,40 +140,14 @@ class _DashboardPageState extends State<DashboardPage> {
                 itemCount: _bets.length,
                 itemBuilder: (context, index) {
                   final bet = _bets[index];
-                  return Card(
-                    margin: const EdgeInsets.only(bottom: 12),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                    child: ListTile(
-                      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                      leading: CircleAvatar(
-                        backgroundColor: bet.status == BetStatus.green
-                            ? AppColors.green.withOpacity(0.2)
-                            : bet.status == BetStatus.red
-                                ? AppColors.red.withOpacity(0.2)
-                                : Colors.amber.withOpacity(0.2),
-                        child: Icon(
-                          bet.status == BetStatus.green
-                              ? Icons.check
-                              : bet.status == BetStatus.red
-                                  ? Icons.close
-                                  : Icons.hourglass_top,
-                          color: bet.status == BetStatus.green
-                              ? AppColors.green
-                              : bet.status == BetStatus.red
-                                  ? AppColors.red
-                                  : Colors.amber,
-                        ),
-                      ),
-                      title: Text(
-                        bet.match,
-                        style: const TextStyle(fontWeight: FontWeight.bold),
-                      ),
-                      subtitle: Text('${bet.competition} • ${bet.market}\nOdd: ${bet.odd} | Stake: R\$ ${bet.stake.toStringAsFixed(2)}'),
-                      trailing: Text(
-                        'Conf. ${bet.confidence}/10',
-                        style: const TextStyle(fontWeight: FontWeight.w600, color: AppColors.subtitle),
-                      ),
-                    ),
+                  return GTBetCard(
+                    bet: bet,
+                    onStatusChanged: (newStatus, cashoutVal) {
+                      setState(() {
+                        bet.status = newStatus;
+                        bet.cashoutValue = cashoutVal;
+                      });
+                    },
                   );
                 },
               ),

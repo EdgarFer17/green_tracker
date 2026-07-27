@@ -2,15 +2,16 @@ import 'bet_status.dart';
 
 class BetModel {
   final String id;
-  final String match;       
-  final String competition; 
-  final String market;     
-  final double odd;         
-  final double stake;     
-  final int confidence;    
-  final BetStatus status;
+  final String match;
+  final String competition;
+  final String market;
+  final double odd;
+  final double stake;
+  final int confidence;
+  BetStatus status;
   final DateTime date;
   final String? observation;
+  double? cashoutValue; // Valor recebido no encerramento (se houver cashout)
 
   BetModel({
     required this.id,
@@ -23,13 +24,37 @@ class BetModel {
     this.status = BetStatus.pending,
     required this.date,
     this.observation,
+    this.cashoutValue,
   });
 
-  double get returnAmount => status == BetStatus.green ? stake * odd : 0.0;
+  // Retorno total em R$ dependendo do status
+  double get returnAmount {
+    switch (status) {
+      case BetStatus.green:
+        return stake * odd;
+      case BetStatus.red:
+        return 0.0;
+      case BetStatus.cashout:
+        return cashoutValue ?? stake;
+      case BetStatus.cancelled:
+        return stake;
+      case BetStatus.pending:
+        return 0.0;
+    }
+  }
 
+  // Lucro/Prejuízo real calculado automaticamente
   double get profit {
-    if (status == BetStatus.green) return (stake * odd) - stake;
-    if (status == BetStatus.red) return -stake;
-    return 0.0;
+    switch (status) {
+      case BetStatus.green:
+        return (stake * odd) - stake;
+      case BetStatus.red:
+        return -stake;
+      case BetStatus.cashout:
+        return (cashoutValue ?? stake) - stake;
+      case BetStatus.cancelled:
+      case BetStatus.pending:
+        return 0.0;
+    }
   }
 }
