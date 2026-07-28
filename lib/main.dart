@@ -1,22 +1,20 @@
 import 'package:flutter/material.dart';
-
-import 'core/theme/app_theme.dart';
 import 'features/dashboard/pages/dashboard_page.dart';
+import 'models/bet_model.dart';
+import 'models/bet_status.dart';
+import 'repositories/bet_repository.dart';
 
 void main() {
-  runApp(const GreenTrackerApp());
+  WidgetsFlutterBinding.ensureInitialized();
+
+  runApp(const MyApp());
 }
 
-class GreenTrackerApp extends StatelessWidget {
-  const GreenTrackerApp({super.key});
+class MyApp extends StatelessWidget {
+  const MyApp({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      debugShowCheckedModeBanner: false,
-      title: 'Green Tracker',
-      theme: AppTheme.light,
-      home: const DashboardPage(),
-    );
+    return const MaterialApp(home: DashboardPage());
   }
 }

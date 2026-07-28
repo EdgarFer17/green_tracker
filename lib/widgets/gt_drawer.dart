@@ -47,7 +47,7 @@ class GTDrawer extends StatelessWidget {
             leading: const Icon(Icons.dashboard_outlined, color: AppColors.text),
             title: const Text('Dashboard'),
             selected: true,
-            selectedTileColor: AppColors.primary.withOpacity(0.1),
+            selectedTileColor: AppColors.primary.withValues(alpha: 0.1),
             onTap: () => Navigator.pop(context),
           ),
           ListTile(
