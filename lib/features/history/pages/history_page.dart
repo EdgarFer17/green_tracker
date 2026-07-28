@@ -7,6 +7,26 @@ import '../../../widgets/gt_filter_chip.dart';
 import '../../../widgets/gt_search_bar.dart';
 import '../../../widgets/gt_section_title.dart';
 import '../../../widgets/history_resume_card.dart';
+import '../../../models/history_sort.dart';
+
+String _sortLabel(HistorySort sort) {
+  switch (sort) {
+    case HistorySort.newest:
+      return 'Mais recentes';
+
+    case HistorySort.oldest:
+      return 'Mais antigas';
+
+    case HistorySort.highestOdd:
+      return 'Maior odd';
+
+    case HistorySort.lowestOdd:
+      return 'Menor odd';
+
+    case HistorySort.highestProfit:
+      return 'Maior lucro';
+  }
+}
 
 class HistoryPage extends StatefulWidget {
   const HistoryPage({super.key});
@@ -130,10 +150,43 @@ class _HistoryPageState extends State<HistoryPage> {
         padding: const EdgeInsets.all(16),
         child: Column(
           children: [
-            const GTSectionTitle(
-              title: 'Histórico de Apostas',
+           Row(
+  children: [
+    const Expanded(
+      child: GTSectionTitle(
+        title: 'Histórico de Apostas',
+      ),
+    ),
+    PopupMenuButton<HistorySort>(
+      tooltip: 'Ordenar apostas',
+      initialValue: _controller.sort,
+      onSelected: _controller.setSort,
+      itemBuilder: (context) {
+        return HistorySort.values.map((sort) {
+          return PopupMenuItem<HistorySort>(
+            value: sort,
+            child: Row(
+              children: [
+                if (_controller.sort == sort)
+                  const Icon(
+                    Icons.check,
+                    size: 18,
+                  )
+                else
+                  const SizedBox(width: 18),
+                const SizedBox(width: 8),
+                Text(_sortLabel(sort)),
+              ],
             ),
-            const SizedBox(height: 14),
+          );
+        }).toList();
+      },
+      icon: const Icon(
+        Icons.sort_rounded,
+      ),
+    ),
+  ],
+),
 
             HistoryResumeCard(
               total: _controller.totalBets,
