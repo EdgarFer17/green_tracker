@@ -172,6 +172,36 @@ class _DashboardPageState extends State<DashboardPage> {
     }
   }
 
+  Future<void> _openEditBetPage(BetModel bet) async {
+  final editedBet = await Navigator.push<BetModel>(
+    context,
+    MaterialPageRoute(
+      builder: (context) => AddBetPage(
+        betToEdit: bet,
+      ),
+    ),
+  );
+
+  if (editedBet == null) {
+    return;
+  }
+
+  final updated = await _controller.updateBet(editedBet);
+
+  if (!mounted) {
+    return;
+  }
+
+  if (updated) {
+    _showMessage('Aposta atualizada com sucesso.');
+  } else {
+    _showMessage(
+      'Não foi possível atualizar a aposta.',
+      isError: true,
+    );
+  }
+}
+
   Future<void> _updateBetStatus(
     BetModel bet,
     BetStatus newStatus,
@@ -373,35 +403,38 @@ class _DashboardPageState extends State<DashboardPage> {
                         itemBuilder: (context, index) {
                           final bet = bets[index];
 
-                          return GTBetCard(
-                            bet: bet,
-                            onStatusChanged: (
-                              newStatus,
-                              cashoutValue,
-                            ) {
-                              _updateBetStatus(
-                                bet,
-                                newStatus,
-                                cashoutValue,
-                              );
-                            },
-                            onDelete: () async {
-                              final removed = await _controller.removeBet(bet.id);
+                        return GTBetCard(
+  bet: bet,
+  onEdit: () {
+    _openEditBetPage(bet);
+  },
+  onStatusChanged: (
+    newStatus,
+    cashoutValue,
+  ) {
+    _updateBetStatus(
+      bet,
+      newStatus,
+      cashoutValue,
+    );
+  },
+  onDelete: () async {
+    final removed = await _controller.removeBet(bet.id);
 
-                              if (!mounted) {
-                                return;
-                              }
+    if (!mounted) {
+      return;
+    }
 
-                              if (removed) {
-                                _showMessage('Aposta excluída.');
-                              } else {
-                                _showMessage(
-                                  'Não foi possível excluir a aposta.',
-                                  isError: true,
-                                );
-                              }
-                            },
-                          );
+    if (removed) {
+      _showMessage('Aposta excluída.');
+    } else {
+      _showMessage(
+        'Não foi possível excluir a aposta.',
+        isError: true,
+      );
+    }
+  },
+);
                         },
                       ),
                   ],

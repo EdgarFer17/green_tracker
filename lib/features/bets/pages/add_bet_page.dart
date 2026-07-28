@@ -6,7 +6,14 @@ import '../../../widgets/gt_button.dart';
 import '../../../widgets/gt_input.dart';
 
 class AddBetPage extends StatefulWidget {
-  const AddBetPage({super.key});
+  final BetModel? betToEdit;
+
+  const AddBetPage({
+    super.key,
+    this.betToEdit,
+  });
+
+  bool get isEditing => betToEdit != null;
 
   @override
   State<AddBetPage> createState() => _AddBetPageState();
@@ -21,6 +28,25 @@ class _AddBetPageState extends State<AddBetPage> {
   final _oddController = TextEditingController();
   final _stakeController = TextEditingController();
   final _observationController = TextEditingController();
+
+  @override
+void initState() {
+  super.initState();
+
+  final bet = widget.betToEdit;
+
+  if (bet == null) {
+    return;
+  }
+
+  _matchController.text = bet.match;
+  _competitionController.text = bet.competition;
+  _marketController.text = bet.market;
+  _oddController.text = bet.odd.toStringAsFixed(2);
+  _stakeController.text = bet.stake.toStringAsFixed(2);
+  _observationController.text = bet.observation ?? '';
+  _confidence = bet.confidence.toDouble();
+}
 
   double _confidence = 5;
 
@@ -53,29 +79,69 @@ class _AddBetPageState extends State<AddBetPage> {
   }
 
   void _saveBet() {
-    if (_formKey.currentState!.validate()) {
-      final newBet = BetModel(
-        id: DateTime.now().millisecondsSinceEpoch.toString(),
-        match: _matchController.text,
-        competition: _competitionController.text,
-        market: _marketController.text,
-        odd: double.parse(_oddController.text.replaceAll(',', '.')),
-        stake: double.parse(_stakeController.text.replaceAll(',', '.')),
-        confidence: _confidence.toInt(),
-        date: DateTime.now(),
-        status: BetStatus.pending,
-        observation: _observationController.text.isNotEmpty ? _observationController.text : null,
-      );
-
-      Navigator.pop(context, newBet);
-    }
+  if (!_formKey.currentState!.validate()) {
+    return;
   }
+
+  final odd = double.tryParse(
+    _oddController.text.trim().replaceAll(',', '.'),
+  );
+
+  final stake = double.tryParse(
+    _stakeController.text.trim().replaceAll(',', '.'),
+  );
+
+  if (odd == null || odd <= 1) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('Informe uma odd válida maior que 1.00.'),
+      ),
+    );
+    return;
+  }
+
+  if (stake == null || stake <= 0) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('Informe um valor de aposta válido.'),
+      ),
+    );
+    return;
+  }
+
+  final originalBet = widget.betToEdit;
+
+  final bet = BetModel(
+    id: originalBet?.id ??
+        DateTime.now().microsecondsSinceEpoch.toString(),
+    match: _matchController.text.trim(),
+    competition: _competitionController.text.trim(),
+    market: _marketController.text.trim(),
+    odd: odd,
+    stake: stake,
+    confidence: _confidence.toInt(),
+
+    // Mantém o status e a data originais durante a edição.
+    status: originalBet?.status ?? BetStatus.pending,
+    date: originalBet?.date ?? DateTime.now(),
+
+    observation: _observationController.text.trim().isEmpty
+        ? null
+        : _observationController.text.trim(),
+
+    cashoutValue: originalBet?.cashoutValue,
+  );
+
+  Navigator.pop(context, bet);
+}
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Nova Aposta'),
+        title: Text(
+          widget.isEditing ? 'Editar Aposta' : 'Nova Aposta',
+        ),
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16.0),
@@ -243,7 +309,9 @@ class _AddBetPageState extends State<AddBetPage> {
               const SizedBox(height: 28),
 
               GTButton(
-                text: 'Salvar Aposta',
+                text: widget.isEditing
+                  ? 'Salvar Alterações'
+                  : 'Salvar Aposta',
                 icon: Icons.check,
                 onPressed: _saveBet,
               ),

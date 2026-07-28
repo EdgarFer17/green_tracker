@@ -11,12 +11,14 @@ class GTBetCard extends StatelessWidget {
     double? cashoutValue,
   ) onStatusChanged;
   final VoidCallback? onDelete;
+  final VoidCallback? onEdit;
 
   const GTBetCard({
     super.key,
     required this.bet,
     required this.onStatusChanged,
     this.onDelete,
+    this.onEdit,
   });
 
   void _showStatusDialog(BuildContext context) {
@@ -46,7 +48,21 @@ class GTBetCard extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 16),
-
+                if (onEdit != null)
+                  ListTile(
+                    leading: const Icon(
+                      Icons.edit_outlined,
+                      color: AppColors.primary,
+                    ),
+                    title: const Text('Editar aposta'),
+                    subtitle: const Text(
+                      'Alterar jogo, campeonato, mercado, odd ou stake',
+                    ),
+                    onTap: () {
+                      Navigator.pop(context);
+                      onEdit?.call();
+                    },
+                  ),
                 ListTile(
                   leading: const Icon(
                     Icons.check_circle,
