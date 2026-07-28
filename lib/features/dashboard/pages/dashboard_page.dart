@@ -9,13 +9,16 @@ import '../../../models/bet_status.dart';
 import '../../../services/statistics_service.dart';
 import '../../../widgets/gt_bet_card.dart';
 import '../../../widgets/gt_button.dart';
-import '../../../widgets/gt_metric_card.dart';
 import '../../../widgets/insight_card.dart';
 import '../../bets/pages/add_bet_page.dart';
 import '../../../controllers/bankroll_controller.dart';
 import '../../../services/bankroll_service.dart';
 import '../../../widgets/gt_section_title.dart';
 import '../../../widgets/gt_bankroll_chart.dart';
+import '../../../widgets/gt_performance_summary.dart';
+import '../../../widgets/gt_dashboard_greeting.dart';
+import '../../../widgets/gt_dashboard_insights.dart';
+
 
 class DashboardPage extends StatefulWidget {
   const DashboardPage({super.key});
@@ -141,7 +144,7 @@ void dispose() {
                         24,
                       ),
                       itemCount: insights.length,
-                      separatorBuilder: (_, __) {
+                      separatorBuilder: (context, index) {
                         return const SizedBox(height: 10);
                       },
                       itemBuilder: (context, index) {
@@ -302,6 +305,10 @@ Widget build(BuildContext context) {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    GTDashboardGreeting(
+                      hitRate: stats.hitRate,
+                      pendingBets: stats.pending,
+                    ),
                     GTBalanceCard(
                     currentBankroll: currentBankroll,
                     bettingProfit: totalProfit,
@@ -320,6 +327,17 @@ Widget build(BuildContext context) {
                   ),
 
                   const SizedBox(height: 16),
+
+                    GTPerformanceSummary(
+                      greens: stats.greens,
+                      reds: stats.reds,
+                      hitRate: stats.hitRate,
+                      roi: stats.roi,
+                    ),
+
+                    const SizedBox(height: 24),
+
+                  const SizedBox(height: 16),
                   const SizedBox(height: 24),
 
                     const GTSectionTitle(
@@ -333,49 +351,19 @@ Widget build(BuildContext context) {
                       movements: _bankrollController.movements,
                     ),
 
-                    const SizedBox(height: 24),
-                    GridView.count(
-                      crossAxisCount: 2,
-                      shrinkWrap: true,
-                      physics: const NeverScrollableScrollPhysics(),
-                      crossAxisSpacing: 12,
-                      mainAxisSpacing: 12,
-                      childAspectRatio: 1.4,
-                      children: [
-                        GTMetricCard(
-                          title: 'Banca Atual',
-                          value:
-                              'R\$ ${currentBankroll.toStringAsFixed(2)}',
-                          icon: Icons.account_balance_wallet,
-                          iconColor: Colors.blue,
-                        ),
-                        GTMetricCard(
-                          title: 'Lucro Total',
-                          value:
-                              'R\$ ${totalProfit.toStringAsFixed(2)}',
-                          icon: Icons.trending_up,
-                          iconColor: totalProfit >= 0
-                              ? AppColors.green
-                              : AppColors.red,
-                          valueColor: totalProfit >= 0
-                              ? AppColors.green
-                              : AppColors.red,
-                        ),
-                        GTMetricCard(
-                          title: 'Greens',
-                          value: '${stats.greens}',
-                          icon: Icons.check_circle,
-                          iconColor: AppColors.green,
-                        ),
-                        GTMetricCard(
-                          title: 'Reds',
-                          value: '${stats.reds}',
-                          icon: Icons.cancel,
-                          iconColor: AppColors.red,
-                        ),
-                      ],
+                    const SizedBox(height: 26),
+
+                    const GTSectionTitle(
+                      title: 'Destaques',
                     ),
-                    const SizedBox(height: 24),
+
+                    const SizedBox(height: 12),
+
+                    GTDashboardInsights(
+                      bets: bets,
+                    ),
+
+                    const SizedBox(height: 26),
 
                     if (insights.isNotEmpty) ...[
                       GTSectionTitle(
@@ -405,11 +393,12 @@ Widget build(BuildContext context) {
                     ),
                     const SizedBox(height: 28),
 
-                   GTSectionTitle(
-                    title: "Últimas Apostas",
-                    actionText: "Ver todas",
-                    onAction: () {},
-                  ),
+                  GTSectionTitle(
+                  title: "Últimas Apostas",
+                  actionText: "Histórico",
+                  onAction: () {
+                  },
+                ),
 
                     if (bets.isEmpty)
                       Container(
@@ -433,7 +422,7 @@ Widget build(BuildContext context) {
                         shrinkWrap: true,
                         physics:
                             const NeverScrollableScrollPhysics(),
-                        itemCount: bets.length,
+                        itemCount: bets.length > 3 ? 3 : bets.length,
                         itemBuilder: (context, index) {
                           final bet = bets[index];
 

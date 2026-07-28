@@ -2,6 +2,7 @@ import 'package:path/path.dart';
 import 'package:sqflite/sqflite.dart';
 import 'tables/bankroll_movement_table.dart';
 import 'tables/bet_table.dart';
+import 'tables/user_profile_table.dart';
 
 class DatabaseHelper {
   DatabaseHelper._();
@@ -9,7 +10,7 @@ class DatabaseHelper {
   static final DatabaseHelper instance = DatabaseHelper._();
 
   static const String _databaseName = 'green_tracker.db';
-  static const int _databaseVersion = 2;
+  static const int _databaseVersion = 3;
 
   Database? _database;
 
@@ -54,6 +55,9 @@ Future<void> _onCreate(
 ) async {
   await database.execute(BetTable.createTable);
   await database.execute(BankrollMovementTable.createTable);
+  await database.execute(
+  UserProfileTable.createTable,
+);
 }
 
   /// Será usado futuramente quando alterarmos a estrutura do banco.
@@ -65,6 +69,12 @@ Future<void> _onUpgrade(
   if (oldVersion < 2) {
     await database.execute(
       BankrollMovementTable.createTable,
+    );
+  }
+
+  if (oldVersion < 3) {
+    await database.execute(
+      UserProfileTable.createTable,
     );
   }
 }

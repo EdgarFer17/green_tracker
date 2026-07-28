@@ -1,6 +1,6 @@
 import '../models/bet_model.dart';
 import '../models/bet_status.dart';
-
+import '../models/category_profit.dart';
 class StatisticsService {
   final List<BetModel> bets;
 
@@ -26,6 +26,41 @@ class StatisticsService {
 
   int get cancelled =>
       bets.where((e) => e.status == BetStatus.cancelled).length;
+
+  List<CategoryProfit> get profitByMarket {
+  final Map<String, double> grouped = {};
+
+  for (final bet in bets) {
+    if (bet.status == BetStatus.pending ||
+        bet.status == BetStatus.cancelled) {
+      continue;
+    }
+
+    final market = bet.market.trim().isEmpty
+        ? 'Sem mercado'
+        : bet.market.trim();
+
+    grouped.update(
+      market,
+      (currentProfit) => currentProfit + bet.profit,
+      ifAbsent: () => bet.profit,
+    );
+  }
+
+  final result = grouped.entries.map((entry) {
+    return CategoryProfit(
+      name: entry.key,
+      profit: entry.value,
+    );
+  }).toList();
+
+  result.sort(
+    (first, second) =>
+        second.profit.compareTo(first.profit),
+  );
+
+  return result;
+}
 
   // ==========================
   // VALORES
@@ -116,12 +151,51 @@ class StatisticsService {
   }
 
   double get biggestRed {
-    final values = bets
-        .map((e) => e.profit)
-        .where((e) => e < 0);
+  final values = bets
+      .map((bet) => bet.profit)
+      .where((profit) => profit < 0);
 
-    if (values.isEmpty) return 0;
-
-    return values.reduce((a, b) => a < b ? a : b);
+  if (values.isEmpty) {
+    return 0;
   }
+
+  return values.reduce(
+    (current, next) => current < next ? current : next,
+  );
+}
+
+List<CategoryProfit> get profitByCompetition {
+  final Map<String, double> grouped = {};
+
+  for (final bet in bets) {
+    if (bet.status == BetStatus.pending ||
+        bet.status == BetStatus.cancelled) {
+      continue;
+    }
+
+    final competition = bet.competition.trim().isEmpty
+        ? 'Sem campeonato'
+        : bet.competition.trim();
+
+    grouped.update(
+      competition,
+      (currentProfit) => currentProfit + bet.profit,
+      ifAbsent: () => bet.profit,
+    );
+  }
+
+  final result = grouped.entries.map((entry) {
+    return CategoryProfit(
+      name: entry.key,
+      profit: entry.value,
+    );
+  }).toList();
+
+  result.sort(
+    (first, second) =>
+        second.profit.compareTo(first.profit),
+  );
+
+  return result;
+}
 }
