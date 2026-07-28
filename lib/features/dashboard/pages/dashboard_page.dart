@@ -16,6 +16,7 @@ import '../../bets/pages/add_bet_page.dart';
 import '../../../controllers/bankroll_controller.dart';
 import '../../../services/bankroll_service.dart';
 import '../../../widgets/gt_section_title.dart';
+import '../../../widgets/gt_bankroll_chart.dart';
 
 class DashboardPage extends StatefulWidget {
   const DashboardPage({super.key});
@@ -304,22 +305,37 @@ Widget build(BuildContext context) {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     GTBalanceCard(
-  currentBankroll: currentBankroll,
-  bettingProfit: totalProfit,
-  onTap: () async {
-    await Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (context) => BankrollPage(
-          bets: _controller.bets,
-        ),
-      ),
-    );
+                    currentBankroll: currentBankroll,
+                    bettingProfit: totalProfit,
+                    onTap: () async {
+                      await Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => BankrollPage(
+                            bets: _controller.bets,
+                          ),
+                        ),
+                      );
 
-    await _bankrollController.loadMovements();
-  },
-),
-const SizedBox(height: 16),
+                      await _bankrollController.loadMovements();
+                    },
+                  ),
+
+                  const SizedBox(height: 16),
+                  const SizedBox(height: 24),
+
+                    const GTSectionTitle(
+                      title: 'Evolução da banca',
+                    ),
+
+                    const SizedBox(height: 12),
+
+                    GTBankrollChart(
+                      bets: bets,
+                      movements: _bankrollController.movements,
+                    ),
+
+                    const SizedBox(height: 24),
                     GridView.count(
                       crossAxisCount: 2,
                       shrinkWrap: true,
