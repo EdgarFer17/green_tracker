@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../widgets/gt_balance_card.dart';
 import '../../bankroll/pages/bankroll_page.dart';
 import '../../../controllers/dashboard_controller.dart';
 import '../../../core/theme/app_colors.dart';
@@ -12,6 +13,9 @@ import '../../../widgets/gt_drawer.dart';
 import '../../../widgets/gt_metric_card.dart';
 import '../../../widgets/insight_card.dart';
 import '../../bets/pages/add_bet_page.dart';
+import '../../../controllers/bankroll_controller.dart';
+import '../../../services/bankroll_service.dart';
+import '../../../widgets/gt_section_title.dart';
 
 class DashboardPage extends StatefulWidget {
   const DashboardPage({super.key});
@@ -22,18 +26,27 @@ class DashboardPage extends StatefulWidget {
 
 class _DashboardPageState extends State<DashboardPage> {
   late final DashboardController _controller;
-
-  final double _initialBankroll = 10.0;
+  late final BankrollController _bankrollController;
 
   @override
-  void initState() {
-    super.initState();
+void initState() {
+  super.initState();
 
-    _controller = DashboardController();
-    _controller.addListener(_refreshDashboard);
+  _controller = DashboardController();
+  _bankrollController = BankrollController();
 
-    _controller.loadBets();
-  }
+  _controller.addListener(_refreshDashboard);
+  _bankrollController.addListener(_refreshDashboard);
+
+  _loadDashboardData();
+}
+
+  Future<void> _loadDashboardData() async {
+  await Future.wait([
+    _controller.loadBets(),
+    _bankrollController.loadMovements(),
+  ]);
+}
 
   void _refreshDashboard() {
     if (mounted) {
@@ -41,13 +54,16 @@ class _DashboardPageState extends State<DashboardPage> {
     }
   }
 
-  @override
-  void dispose() {
-    _controller.removeListener(_refreshDashboard);
-    _controller.dispose();
+ @override
+void dispose() {
+  _controller.removeListener(_refreshDashboard);
+  _bankrollController.removeListener(_refreshDashboard);
 
-    super.dispose();
-  }
+  _controller.dispose();
+  _bankrollController.dispose();
+
+  super.dispose();
+}
 
   void _showMessage(
     String message, {
@@ -232,15 +248,20 @@ class _DashboardPageState extends State<DashboardPage> {
   }
 
   @override
-  Widget build(BuildContext context) {
-    final bets = _controller.bets;
-    final insights = _controller.insights;
-    final stats = StatisticsService(bets);
+Widget build(BuildContext context) {
+  final bets = _controller.bets;
+  final insights = _controller.insights;
+  final stats = StatisticsService(bets);
 
-    final totalProfit = stats.totalProfit;
-    final currentBankroll = _initialBankroll + totalProfit;
+  final bankrollService = BankrollService(
+    bets: bets,
+    movements: _bankrollController.movements,
+  );
 
-    return Scaffold(
+  final totalProfit = bankrollService.bettingProfit;
+  final currentBankroll = bankrollService.currentBankroll;
+
+  return Scaffold(
       drawer: const GTDrawer(),
       appBar: AppBar(
   title: const Text(
@@ -256,30 +277,49 @@ class _DashboardPageState extends State<DashboardPage> {
         Icons.account_balance_wallet_outlined,
       ),
       onPressed: () async {
-        await Navigator.push(
-          context,
-          MaterialPageRoute(
-            builder: (context) => BankrollPage(
-              bets: _controller.bets,
-            ),
-          ),
-        );
-      },
+  await Navigator.push(
+    context,
+    MaterialPageRoute(
+      builder: (context) => BankrollPage(
+        bets: _controller.bets,
+      ),
+    ),
+  );
+
+  await _bankrollController.loadMovements();
+},
     ),
   ],
 ),
-      body: _controller.isLoading
+      body: _controller.isLoading || _bankrollController.isLoading
           ? const Center(
               child: CircularProgressIndicator(),
             )
           : RefreshIndicator(
-              onRefresh: _controller.loadBets,
+              onRefresh: _loadDashboardData,
               child: SingleChildScrollView(
                 physics: const AlwaysScrollableScrollPhysics(),
                 padding: const EdgeInsets.all(16),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    GTBalanceCard(
+  currentBankroll: currentBankroll,
+  bettingProfit: totalProfit,
+  onTap: () async {
+    await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => BankrollPage(
+          bets: _controller.bets,
+        ),
+      ),
+    );
+
+    await _bankrollController.loadMovements();
+  },
+),
+const SizedBox(height: 16),
                     GridView.count(
                       crossAxisCount: 2,
                       shrinkWrap: true,
@@ -324,29 +364,13 @@ class _DashboardPageState extends State<DashboardPage> {
                     const SizedBox(height: 24),
 
                     if (insights.isNotEmpty) ...[
-                      Row(
-                        mainAxisAlignment:
-                            MainAxisAlignment.spaceBetween,
-                        children: [
-                          const Text(
-                            'Insight do momento',
-                            style: TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.bold,
-                              color: AppColors.text,
-                            ),
-                          ),
-                          TextButton(
-                            onPressed: () {
-                              _showAllInsights(
-                                context,
-                                insights,
-                              );
-                            },
-                            child: const Text('Ver todos'),
-                          ),
-                        ],
-                      ),
+                      GTSectionTitle(
+  title: "Insight do momento",
+  actionText: "Ver todos",
+  onAction: () {
+    _showAllInsights(context, insights);
+  },
+),
                       const SizedBox(height: 6),
                       InsightCard(
                         insight: insights.first,
@@ -367,15 +391,11 @@ class _DashboardPageState extends State<DashboardPage> {
                     ),
                     const SizedBox(height: 28),
 
-                    const Text(
-                      'Últimas Apostas',
-                      style: TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
-                        color: AppColors.text,
-                      ),
-                    ),
-                    const SizedBox(height: 12),
+                   GTSectionTitle(
+                    title: "Últimas Apostas",
+                    actionText: "Ver todas",
+                    onAction: () {},
+                  ),
 
                     if (bets.isEmpty)
                       Container(

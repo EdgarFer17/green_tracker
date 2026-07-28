@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import '../core/theme/app_colors.dart';
-
+import '../features/history/pages/history_page.dart';
 class GTDrawer extends StatelessWidget {
   const GTDrawer({super.key});
 
@@ -53,7 +53,16 @@ class GTDrawer extends StatelessWidget {
           ListTile(
             leading: const Icon(Icons.history_outlined, color: AppColors.text),
             title: const Text('Histórico de Apostas'),
-            onTap: () => Navigator.pop(context),
+            onTap: () {
+              Navigator.pop(context);
+
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => const HistoryPage(),
+                ),
+              );
+            },
           ),
           ListTile(
             leading: const Icon(Icons.pie_chart_outline, color: AppColors.text),
