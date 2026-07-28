@@ -9,7 +9,6 @@ import '../../../models/bet_status.dart';
 import '../../../services/statistics_service.dart';
 import '../../../widgets/gt_bet_card.dart';
 import '../../../widgets/gt_button.dart';
-import '../../../widgets/gt_drawer.dart';
 import '../../../widgets/gt_metric_card.dart';
 import '../../../widgets/insight_card.dart';
 import '../../bets/pages/add_bet_page.dart';
@@ -263,7 +262,6 @@ Widget build(BuildContext context) {
   final currentBankroll = bankrollService.currentBankroll;
 
   return Scaffold(
-      drawer: const GTDrawer(),
       appBar: AppBar(
   title: const Text(
     'Green Tracker',

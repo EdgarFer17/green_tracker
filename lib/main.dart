@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
-import 'features/dashboard/pages/dashboard_page.dart';
 
+import 'core/theme/app_theme.dart';
+import 'features/navigation/pages/main_navigation_page.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -13,6 +14,11 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const MaterialApp(home: DashboardPage());
+    return MaterialApp(
+      debugShowCheckedModeBanner: false,
+      title: 'Green Tracker',
+      theme: AppTheme.light,
+      home: const MainNavigationPage(),
+    );
   }
 }

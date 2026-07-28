@@ -9,11 +9,11 @@ import '../../../services/bankroll_service.dart';
 import '../../../widgets/gt_metric_card.dart';
 
 class BankrollPage extends StatefulWidget {
-  final List<BetModel> bets;
+  final List<BetModel>? bets;
 
   const BankrollPage({
     super.key,
-    required this.bets,
+    this.bets,
   });
 
   @override
@@ -383,7 +383,7 @@ class _BankrollPageState extends State<BankrollPage> {
   @override
   Widget build(BuildContext context) {
     final service = BankrollService(
-      bets: widget.bets,
+      bets: widget.bets ?? const [],
       movements: _controller.movements,
     );
 
